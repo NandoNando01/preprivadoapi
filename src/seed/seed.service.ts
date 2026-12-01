@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Producto } from '../productos/producto.entity.js';
 import { Venta } from '../ventas/venta.entity.js';
+import { Cliente } from '../clientes/cliente.entity.js';
 
 @Injectable()
 export class SeedService implements OnModuleInit {
@@ -13,11 +14,14 @@ export class SeedService implements OnModuleInit {
     private readonly productoRepository: Repository<Producto>,
     @InjectRepository(Venta)
     private readonly ventaRepository: Repository<Venta>,
+    @InjectRepository(Cliente)
+    private readonly clienteRepository: Repository<Cliente>,
   ) {}
 
   async onModuleInit() {
     await this.seedProductos();
     await this.seedVentas();
+    await this.seedClientes();
   }
 
   private async seedProductos() {
@@ -66,5 +70,25 @@ export class SeedService implements OnModuleInit {
       this.productoRepository.decrement({ id: mouse.id }, 'stock', 1),
     ]);
     this.logger.log('5 ventas de ejemplo creadas');
+  }
+
+  private async seedClientes() {
+    const count = await this.clienteRepository.count();
+    if (count > 0) return;
+
+    const clientes = this.clienteRepository.create([
+      { nombre: 'Carlos Mendoza', email: 'carlos@email.com', telefono: '1234-5678', estado: 'Activo' },
+      { nombre: 'Ana García', email: 'ana@email.com', telefono: '2345-6789', estado: 'Activo' },
+      { nombre: 'Luis Torres', email: 'luis@email.com', telefono: '3456-7890', estado: 'Activo' },
+      { nombre: 'Sofía Rivera', email: 'sofia@email.com', telefono: '4567-8901', estado: 'Activo' },
+      { nombre: 'Pedro Sánchez', email: 'pedro@email.com', telefono: '5678-9012', estado: 'Activo' },
+      { nombre: 'María López', email: 'maria@email.com', telefono: '6789-0123', estado: 'Activo' },
+      { nombre: 'Diego Ramírez', email: 'diego@email.com', telefono: '7890-1234', estado: 'Activo' },
+      { nombre: 'Valentina Díaz', email: 'valentina@email.com', telefono: '8901-2345', estado: 'Activo' },
+      { nombre: 'Andrés Castillo', email: 'andres@email.com', telefono: '9012-3456', estado: 'Activo' },
+      { nombre: 'Gabriela Herrera', email: 'gabriela@email.com', telefono: '0123-4567', estado: 'Activo' },
+    ]);
+    await this.clienteRepository.save(clientes);
+    this.logger.log('10 clientes de ejemplo creados');
   }
 }

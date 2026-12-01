@@ -28,6 +28,10 @@ export class VentasService {
     const producto = await this.productoRepository.findOneBy({ id: dto.productoId });
     if (!producto) throw new NotFoundException('Producto no encontrado');
 
+    if (dto.monto < Number(producto.precio)) {
+      throw new BadRequestException(`El monto debe ser mayor o igual al precio del producto (Q.${producto.precio})`);
+    }
+
     if (dto.estado === 'Completado') {
       if (producto.stock < 1) throw new BadRequestException('Stock insuficiente');
       producto.stock -= 1;
@@ -42,7 +46,8 @@ export class VentasService {
       estado: dto.estado,
     });
 
-    return this.ventaRepository.save(venta);
+    const guardada = await this.ventaRepository.save(venta);
+    return this.ventaRepository.findOne({ where: { id: guardada.id }, relations: { producto: true } }) as Promise<Venta>;
   }
 
   async update(id: number, dto: UpdateVentaDto): Promise<Venta> {

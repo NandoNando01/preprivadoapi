@@ -11,6 +11,8 @@ import { SeedModule } from './seed/seed.module.js';
 import { User } from './users/user.entity.js';
 import { Producto } from './productos/producto.entity.js';
 import { Venta } from './ventas/venta.entity.js';
+import { Cliente } from './clientes/cliente.entity.js';
+import { ClientesModule } from './clientes/clientes.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -24,7 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       username: process.env.DB_USER ?? 'root',
       password: process.env.DB_PASSWORD ?? '',
       database: process.env.DB_NAME ?? 'preprivado_db',
-      entities: [User, Producto, Venta],
+      entities: [User, Producto, Venta, Cliente],
       synchronize: true,
     }),
     ObserveModule.forRoot({
@@ -35,6 +37,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     ProductosModule,
     VentasModule,
+    ClientesModule,
     SeedModule,
   ],
   controllers: [AppController],
